@@ -9,7 +9,13 @@ const SAMPLE_SIZE = 160;
 const JPEG_SIGNATURE = Buffer.from([0xff, 0xd8, 0xff]);
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
+const EXPORT_WIDTH = 1000;
+const EXPORT_HEIGHT = 200;
+const EXPORT_BORDER = 10;
+const HEX_COLOR = /^#[0-9A-F]{6}$/i;
+
 const app = express();
+const parseJson = express.json();
 const upload = multer({
   storage: multer.memoryStorage(),
   // Multer reports a limit error when the stream reaches fileSize.
@@ -18,6 +24,10 @@ const upload = multer({
 
 function rejectImage(response) {
   return response.status(400).json({ error: 'Only JPG/PNG under 5MB allowed' });
+}
+
+function rejectColors(response) {
+  return response.status(400).json({ error: 'Need exactly 5 hex colors' });
 }
 
 function summarizeColors(colors) {
@@ -117,6 +127,27 @@ async function extractColors(image) {
   return Array.from({ length: COLOR_COUNT }, (_, index) => palette[index] ?? palette[0]);
 }
 
+function isPalette(colors) {
+  return Array.isArray(colors)
+    && colors.length === COLOR_COUNT
+    && colors.every((color) => typeof color === 'string' && HEX_COLOR.test(color));
+}
+
+function renderPalette(colors) {
+  // Swatches touch each other; the white canvas shows through only as the outer border.
+  const width = (EXPORT_WIDTH - 2 * EXPORT_BORDER) / COLOR_COUNT;
+  const height = EXPORT_HEIGHT - 2 * EXPORT_BORDER;
+  const swatches = colors.map((background, index) => ({
+    input: { create: { width, height, channels: 3, background } },
+    left: EXPORT_BORDER + index * width,
+    top: EXPORT_BORDER,
+  }));
+
+  return sharp({
+    create: { width: EXPORT_WIDTH, height: EXPORT_HEIGHT, channels: 3, background: '#FFFFFF' },
+  }).composite(swatches).png().toBuffer();
+}
+
 app.post('/api/extract', (request, response) => {
   upload(request, response, async (error) => {
     const image = request.file?.buffer;
@@ -134,6 +165,20 @@ app.post('/api/extract', (request, response) => {
     }
   });
 });
+
+app.post(
+  '/api/export',
+  (request, response, next) => {
+    // Malformed JSON gets the contract's error instead of Express's HTML error page.
+    parseJson(request, response, (error) => error ? rejectColors(response) : next());
+  },
+  async (request, response) => {
+    const colors = request.body?.colors;
+    if (!isPalette(colors)) return rejectColors(response);
+
+    return response.type('png').send(await renderPalette(colors));
+  },
+);
 
 if (require.main === module) {
   const port = Number(process.env.PORT ?? 3000);
