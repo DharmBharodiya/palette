@@ -1,0 +1,5 @@
+- Read SPEC.md before doing anything
+- Only edit the files which are named in the task given to you
+- Show me a plan of execution and files to be changes before doing anything and until I OK it
+- Never add new libaries without asking me
+- Make sure that you write down and explain the purpose of each change you are going to make before executing it
