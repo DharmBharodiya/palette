@@ -8,4 +8,4 @@ Done when:
 - I can upload a JPG/PNG
 - I see 5 color swatches with hex codes
 - A "Copy CSS" button copies :root { --color-1: #...; }
-- Can export as an image also, which should have all the 5 extracted colors, it should have a white border around the swatch
+- "Download PNG" button: exports a 1000×200 PNG with the 5 colors side by side, whole image with a 10px white border
