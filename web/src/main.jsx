@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { readableText } from './contrast.js';
 import './styles.css';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -179,12 +180,19 @@ function App() {
             <h2 id="palette-heading">Your palette</h2>
             {hasPalette ? (
               <ul className="swatches" aria-label="Extracted colors">
-                {colors.map((color, index) => (
-                  <li className="swatch" key={index}>
-                    <div className="swatch-color" style={{ backgroundColor: color }} />
-                    <span className="hex">{color.toUpperCase()}</span>
-                  </li>
-                ))}
+                {colors.map((color, index) => {
+                  const text = readableText(color);
+                  return (
+                    <li className="swatch" key={index}>
+                      <div className="swatch-color" style={{ backgroundColor: color, color: text.color }}>
+                        <span>{text.name}<span className="visually-hidden"> text is more readable, contrast ratio</span></span>
+                        {' '}
+                        <span>{text.ratio.toFixed(2)}:1</span>
+                      </div>
+                      <span className="hex">{color.toUpperCase()}</span>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <div className="empty-palette">

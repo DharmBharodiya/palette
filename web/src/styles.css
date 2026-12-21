@@ -153,6 +153,18 @@ h2 { font-size: 17px; font-weight: 650; letter-spacing: -.025em; margin: 0 0 20p
   border: 1px solid rgb(39 39 26 / 9%);
 }
 
+.swatch-color {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: clamp(11px, 1.35vw, 14px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
 .hex {
   display: block;
   margin-top: 10px;
